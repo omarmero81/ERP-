@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProStock — ERP Product Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- DELETE MODAL -->
+  <div id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-box">
+      <div class="modal-icon" aria-hidden="true">&#9888;</div>
+      <h2 id="modal-title">Delete Product?</h2>
+      <p id="modal-desc">This action cannot be undone. The product will be permanently removed.</p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button id="modal-confirm-btn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&#9671;</span>
+        <span class="brand-name">ProStock</span>
+        <span class="brand-tag">ERP</span>
+      </div>
+      <div class="header-meta">
+        <span class="header-label">Product Management System</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD CARDS -->
+    <section class="dashboard" aria-label="Summary statistics">
+      <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value" id="stat-total-products">0</div>
+        <div class="stat-sub">SKUs in system</div>
+      </div>
+      <div class="stat-card accent-teal">
+        <div class="stat-label">Inventory Value</div>
+        <div class="stat-value" id="stat-total-value">$0.00</div>
+        <div class="stat-sub">price × quantity</div>
+      </div>
+      <div class="stat-card accent-violet">
+        <div class="stat-label">Total Units</div>
+        <div class="stat-value" id="stat-total-qty">0</div>
+        <div class="stat-sub">items in stock</div>
+      </div>
+      <div class="stat-card accent-rose">
+        <div class="stat-label">Categories</div>
+        <div class="stat-value" id="stat-categories">0</div>
+        <div class="stat-sub">distinct groups</div>
+      </div>
+    </section>
+
+    <div class="workspace">
+
+      <!-- FORM PANEL -->
+      <aside class="form-panel">
+        <div class="panel-header">
+          <h2 id="form-title" class="panel-title">Add Product</h2>
+          <button id="cancel-edit-btn" class="btn btn-ghost" hidden aria-label="Cancel editing">✕ Cancel</button>
+        </div>
+
+        <div id="form-errors" class="form-errors" role="alert" hidden></div>
+
+        <div class="form-fields">
+          <div class="field-group">
+            <label for="input-name">Product Name <span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="input-name" placeholder="e.g. Wireless Keyboard" autocomplete="off" maxlength="120" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="input-price">Price (USD) <span class="required" aria-hidden="true">*</span></label>
+              <input type="number" id="input-price" placeholder="0.00" min="0.01" step="0.01" />
+            </div>
+            <div class="field-group">
+              <label for="input-qty">Quantity <span class="required" aria-hidden="true">*</span></label>
+              <input type="number" id="input-qty" placeholder="0" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-category">Category <span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="input-category" placeholder="e.g. Electronics" autocomplete="off" maxlength="60" list="category-suggestions" />
+            <datalist id="category-suggestions"></datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="input-desc">Description <span class="optional">(optional)</span></label>
+            <textarea id="input-desc" placeholder="Short product description…" rows="3" maxlength="300"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button id="submit-btn" class="btn btn-primary" type="button">Add Product</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RECORDS PANEL -->
+      <section class="records-panel" aria-label="Product records">
+        <div class="records-toolbar">
+          <div class="search-box">
+            <label for="search-input" class="sr-only">Search products</label>
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" id="search-input" placeholder="Search by name or category…" autocomplete="off" />
+          </div>
+
+          <div class="filter-box">
+            <label for="category-filter" class="sr-only">Filter by category</label>
+            <select id="category-filter">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+
+          <button id="clear-filters-btn" class="btn btn-ghost btn-sm" type="button" hidden>Clear filters</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="product-table" id="product-table" aria-label="Products list">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">Price</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Total Value</th>
+                <th scope="col">Added</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="product-tbody"></tbody>
+          </table>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">&#128230;</div>
+            <h3 id="empty-title">No products yet</h3>
+            <p id="empty-desc">Add your first product using the form on the left.</p>
+          </div>
+        </div>
+
+        <div class="records-footer">
+          <span id="records-count" class="records-count"></span>
+        </div>
+      </section>
+
+    </div><!-- /workspace -->
+  </main>
+
+  <footer class="site-footer">
+    <span>ProStock ERP &mdash; Product Management System</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
